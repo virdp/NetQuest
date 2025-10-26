@@ -27,8 +27,15 @@ void Game::run() {
 }
 
 void Game::processCommand(const std::string &input) {
+    // Handle empty or whitespace-only input
+    if (input.empty() || input.find_first_not_of(" \t\n\r") == std::string::npos) {
+        std::cout << "Please enter a command. Type 'help' for available commands." << std::endl;
+        return;
+    }
+    
     auto tokens = CommandParser::tokenize(input);
     if (tokens.empty()) {
+        std::cout << "Please enter a command. Type 'help' for available commands." << std::endl;
         return;
     }
     
@@ -113,7 +120,7 @@ void Game::processCommand(const std::string &input) {
         }
             
         case Command::UNKNOWN: {
-            std::cout << "I don't understand that command. Try 'help' for available commands." << std::endl;
+            std::cout << "I don't understand '" << tokens[0] << "'. Type 'help' for available commands." << std::endl;
             break;
         }
     }
@@ -239,15 +246,19 @@ void Game::initializeWorld() {
 void Game::takeItem(const std::string& itemName) {
     auto currentRoom = world.getPlayer().getCurrentRoom();
     if (!currentRoom) {
-        std::cout << "You are nowhere!" << std::endl;
+        std::cout << "You are nowhere! This shouldn't happen." << std::endl;
         return;
     }
     
-    // Find item in current room
+    // Find item in current room (case-insensitive)
     const auto& roomItems = currentRoom->getItems();
     auto itemIt = std::find_if(roomItems.begin(), roomItems.end(),
         [&itemName](const Item& item) {
-            return item.getName() == itemName;
+            std::string itemLower = item.getName();
+            std::string searchLower = itemName;
+            std::transform(itemLower.begin(), itemLower.end(), itemLower.begin(), ::tolower);
+            std::transform(searchLower.begin(), searchLower.end(), searchLower.begin(), ::tolower);
+            return itemLower == searchLower;
         });
     
     if (itemIt != roomItems.end()) {
@@ -256,25 +267,29 @@ void Game::takeItem(const std::string& itemName) {
             currentRoom->removeItem(*itemIt);
             std::cout << "Taken: " << itemIt->getName() << std::endl;
         } else {
-            std::cout << "You can't take that!" << std::endl;
+            std::cout << "You can't take the " << itemIt->getName() << ". It's fixed in place." << std::endl;
         }
     } else {
-        std::cout << "There's no " << itemName << " here." << std::endl;
+        std::cout << "There's no '" << itemName << "' here. Try 'look around' to see what's available." << std::endl;
     }
 }
 
 void Game::dropItem(const std::string& itemName) {
     auto currentRoom = world.getPlayer().getCurrentRoom();
     if (!currentRoom) {
-        std::cout << "You are nowhere!" << std::endl;
+        std::cout << "You are nowhere! This shouldn't happen." << std::endl;
         return;
     }
     
-    // Check if player has the item
+    // Check if player has the item (case-insensitive)
     const auto& inventory = world.getPlayer().getInventory();
     auto itemIt = std::find_if(inventory.begin(), inventory.end(),
         [&itemName](const Item& item) {
-            return item.getName() == itemName;
+            std::string itemLower = item.getName();
+            std::string searchLower = itemName;
+            std::transform(itemLower.begin(), itemLower.end(), itemLower.begin(), ::tolower);
+            std::transform(searchLower.begin(), searchLower.end(), searchLower.begin(), ::tolower);
+            return itemLower == searchLower;
         });
     
     if (itemIt != inventory.end()) {
@@ -282,40 +297,48 @@ void Game::dropItem(const std::string& itemName) {
         world.getPlayer().dropItem(*itemIt);
         // dropItem already prints a message
     } else {
-        std::cout << "You don't have a " << itemName << "." << std::endl;
+        std::cout << "You don't have '" << itemName << "'. Check your inventory with 'i'." << std::endl;
     }
 }
 
 void Game::examineItem(const std::string& itemName) {
     auto currentRoom = world.getPlayer().getCurrentRoom();
     if (!currentRoom) {
-        std::cout << "You are nowhere!" << std::endl;
+        std::cout << "You are nowhere! This shouldn't happen." << std::endl;
         return;
     }
     
-    // Check inventory first
+    // Check inventory first (case-insensitive)
     const auto& inventory = world.getPlayer().getInventory();
     auto itemIt = std::find_if(inventory.begin(), inventory.end(),
         [&itemName](const Item& item) {
-            return item.getName() == itemName;
+            std::string itemLower = item.getName();
+            std::string searchLower = itemName;
+            std::transform(itemLower.begin(), itemLower.end(), itemLower.begin(), ::tolower);
+            std::transform(searchLower.begin(), searchLower.end(), searchLower.begin(), ::tolower);
+            return itemLower == searchLower;
         });
     
     if (itemIt != inventory.end()) {
-        std::cout << itemIt->examine() << std::endl;
+        std::cout << "From your inventory - " << itemIt->examine() << std::endl;
         return;
     }
     
-    // Check current room
+    // Check current room (case-insensitive)
     const auto& roomItems = currentRoom->getItems();
     itemIt = std::find_if(roomItems.begin(), roomItems.end(),
         [&itemName](const Item& item) {
-            return item.getName() == itemName;
+            std::string itemLower = item.getName();
+            std::string searchLower = itemName;
+            std::transform(itemLower.begin(), itemLower.end(), itemLower.begin(), ::tolower);
+            std::transform(searchLower.begin(), searchLower.end(), searchLower.begin(), ::tolower);
+            return itemLower == searchLower;
         });
     
     if (itemIt != roomItems.end()) {
         std::cout << itemIt->examine() << std::endl;
     } else {
-        std::cout << "You don't see a " << itemName << " here." << std::endl;
+        std::cout << "You don't see '" << itemName << "' here or in your inventory." << std::endl;
     }
 }
 
