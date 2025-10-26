@@ -21,7 +21,7 @@
                 "-Wformat=2",
                 "${fileDirname}\\*.cpp",
                 "-o",
-                "${fileDirname}\\..\\build\\${fileBasenameNoExtension}.exe"
+                "${fileDirname}\\..\\build\\NetQuest.exe"
             ],
             "options": {
                 "cwd": "${fileDirname}"

@@ -6,7 +6,7 @@ Player::Player(const std::string &name_val, const std::shared_ptr<Room> &startin
     : name{name_val}, currentRoom{startingRoom}, health{100}, score{0} {
 }   
 
-Player::Player(const std::string &name_val, const std::shared_ptr<Room> &currentRoom_val, const std::vector<Item> &inventory_val, int health_val = 100, int score_val = 0)
+Player::Player(const std::string &name_val, const std::shared_ptr<Room> &currentRoom_val, const std::vector<Item> &inventory_val, int health_val, int score_val)
     : name{name_val}, currentRoom{currentRoom_val}, inventory{inventory_val}, health{health_val}, score{score_val} {
 }
 
@@ -43,6 +43,10 @@ void Player::listInventory() const {
     std::cout << "==================================================" << std::endl;
     
     std::cout << std::endl;
+}
+
+const std::vector<Item>& Player::getInventory() const {
+    return inventory;
 }
 
 int Player::getHealth() const {

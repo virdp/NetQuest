@@ -20,6 +20,7 @@ public:
     void takeItem(const Item &item);
     void dropItem(const Item &item);
     void listInventory() const;
+    const std::vector<Item> &getInventory() const;
 
     int getHealth() const;
     int getScore() const;
